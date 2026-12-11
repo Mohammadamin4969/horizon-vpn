@@ -3,151 +3,185 @@
 {% set limit = user.data_limit or 0 %}
 {% set remaining = (limit - used) if limit else 0 %}
 {% set pct = ((used / limit) * 100) if limit else 0 %}
+{% set pct = 100 if pct > 100 else pct %}
 {% set days_left = ((user.expire - now()).days | int) if user.expire else none %}
 {% set status = user.status.value %}
 <html lang="fa" dir="rtl">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#0b1020">
+<meta name="theme-color" content="#070a18">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Horizon VPN">
-<title>Horizon VPN · {{ user.username | e }}</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b1020'/%3E%3Ccircle cx='32' cy='40' r='14' fill='%23f59e0b'/%3E%3Crect x='10' y='40' width='44' height='4' rx='2' fill='%2338bdf8'/%3E%3C/svg%3E">
-<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%230b1020'/%3E%3Ccircle cx='32' cy='40' r='14' fill='%23f59e0b'/%3E%3Crect x='10' y='40' width='44' height='4' rx='2' fill='%2338bdf8'/%3E%3C/svg%3E">
+<title>Horizon VPN</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23070a18'/%3E%3Ccircle cx='32' cy='38' r='14' fill='%23ff9a3c'/%3E%3Crect x='8' y='38' width='48' height='4' rx='2' fill='%2350c8ff'/%3E%3C/svg%3E">
+<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%23070a18'/%3E%3Ccircle cx='32' cy='38' r='14' fill='%23ff9a3c'/%3E%3Crect x='8' y='38' width='48' height='4' rx='2' fill='%2350c8ff'/%3E%3C/svg%3E">
 <style>
-  :root { --bg:#0b1020; --card:#141b33; --line:#232c4d; --text:#e8ecf8; --muted:#94a0c4;
-          --sun:#f59e0b; --sky:#38bdf8; --ok:#22c55e; --bad:#ef4444; }
-  * { box-sizing:border-box; }
-  body { margin:0; min-height:100vh; background:radial-gradient(120% 60% at 50% 0%, #1a2550 0%, var(--bg) 60%);
-         color:var(--text); font-family:Vazirmatn, Tahoma, system-ui, -apple-system, sans-serif;
-         display:flex; justify-content:center; padding:24px 16px calc(24px + env(safe-area-inset-bottom)); }
-  .wrap { width:100%; max-width:420px; }
-  header { display:flex; align-items:center; gap:12px; margin-bottom:20px; }
-  .logo { width:44px; height:44px; border-radius:12px; background:var(--card); display:grid; place-items:center; }
-  h1 { font-size:20px; margin:0; letter-spacing:.2px; }
-  .sub { color:var(--muted); font-size:13px; margin-top:2px; }
-  .card { background:var(--card); border:1px solid var(--line); border-radius:18px; padding:18px; margin-bottom:14px; }
-  .row { display:flex; justify-content:space-between; align-items:center; font-size:14px; padding:6px 0; }
-  .row span:first-child { color:var(--muted); }
-  .badge { font-size:12px; padding:3px 10px; border-radius:99px; background:#1f2a4f; }
-  .badge.active { color:var(--ok); } .badge.bad { color:var(--bad); }
-  .bar { height:8px; background:#0e1430; border-radius:99px; overflow:hidden; margin:10px 0 4px; }
-  .bar i { display:block; height:100%; background:linear-gradient(90deg, var(--sky), var(--sun)); }
-  .big { display:block; width:100%; border:0; border-radius:16px; padding:18px; font-size:17px; font-weight:700;
-         font-family:inherit; cursor:pointer; text-decoration:none; text-align:center; margin-bottom:10px; }
-  .connect { background:linear-gradient(135deg, var(--sun), #fb923c); color:#1a1200; }
-  .disconnect { background:#1f2a4f; color:var(--text); border:1px solid var(--line); }
-  .add { background:transparent; color:var(--sky); border:1px dashed #2b4a7a; font-size:15px; padding:14px; }
-  .grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
-  .small { font-size:13px; padding:12px; border-radius:12px; background:#0e1430; color:var(--text);
-           text-decoration:none; text-align:center; border:1px solid var(--line); }
-  .hint { color:var(--muted); font-size:12.5px; line-height:1.9; }
-  .toast { position:fixed; bottom:24px; left:50%; transform:translateX(-50%); background:#111833; border:1px solid var(--line);
-           padding:10px 16px; border-radius:12px; font-size:13px; opacity:0; transition:opacity .2s; pointer-events:none; }
-  .toast.show { opacity:1; }
-  details summary { cursor:pointer; color:var(--sky); font-size:13px; }
+  :root { --bg:#070a18; --glass:rgba(255,255,255,.05); --edge:rgba(255,255,255,.09); --text:#eef2ff; --muted:#8b95b8;
+          --sun:#ff9a3c; --sun2:#ffcf5c; --sky:#50c8ff; --ok:#34d399; --bad:#fb7185; }
+  * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  html, body { margin:0; min-height:100%; }
+  body { background:var(--bg); color:var(--text); overflow-x:hidden;
+         font-family:Vazirmatn, "SF Pro Display", Tahoma, system-ui, -apple-system, sans-serif; }
+  /* animated horizon backdrop */
+  .sky { position:fixed; inset:0; z-index:-1; overflow:hidden;
+         background:radial-gradient(90% 55% at 50% 100%, #2a1a3f 0%, transparent 70%),
+                    radial-gradient(120% 70% at 50% -10%, #15224f 0%, var(--bg) 65%); }
+  .sun { position:absolute; left:50%; bottom:-38vmin; width:90vmin; height:90vmin; transform:translateX(-50%);
+         border-radius:50%; background:radial-gradient(circle at 50% 40%, var(--sun2), var(--sun) 45%, rgba(255,90,60,.0) 70%);
+         filter:blur(6px); opacity:.35; animation:rise 9s ease-in-out infinite alternate; }
+  @keyframes rise { from { transform:translate(-50%, 4vmin); opacity:.28 } to { transform:translate(-50%, -2vmin); opacity:.42 } }
+  .stars { position:absolute; inset:0; background-image:
+      radial-gradient(1px 1px at 12% 18%, #fff8, transparent), radial-gradient(1px 1px at 78% 12%, #fff6, transparent),
+      radial-gradient(1.5px 1.5px at 35% 30%, #fff5, transparent), radial-gradient(1px 1px at 62% 40%, #fff6, transparent),
+      radial-gradient(1px 1px at 88% 28%, #fff4, transparent), radial-gradient(1.5px 1.5px at 22% 48%, #fff3, transparent);
+      animation:twinkle 6s ease-in-out infinite alternate; }
+  @keyframes twinkle { to { opacity:.5 } }
+
+  .wrap { max-width:430px; margin:0 auto; padding:calc(20px + env(safe-area-inset-top)) 18px calc(28px + env(safe-area-inset-bottom)); }
+  header { display:flex; align-items:center; justify-content:space-between; }
+  .brand { display:flex; align-items:center; gap:10px; font-weight:800; font-size:19px; letter-spacing:.3px; }
+  .brand svg { filter:drop-shadow(0 0 10px rgba(255,154,60,.5)); }
+  .user { font-size:13px; color:var(--muted); background:var(--glass); border:1px solid var(--edge);
+          padding:6px 12px; border-radius:99px; backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px); }
+
+  /* power button */
+  .hero { display:flex; flex-direction:column; align-items:center; margin:34px 0 26px; }
+  .power { position:relative; width:184px; height:184px; border-radius:50%; border:0; cursor:pointer; padding:0;
+           background:radial-gradient(circle at 50% 35%, #ffb45c, #ff7a3c 60%, #e2552c);
+           box-shadow:0 0 0 10px rgba(255,140,60,.10), 0 0 0 22px rgba(255,140,60,.05), 0 20px 60px rgba(255,110,50,.45);
+           display:grid; place-items:center; transition:transform .15s ease; }
+  .power:active { transform:scale(.95); }
+  .power::before, .power::after { content:""; position:absolute; inset:-14px; border-radius:50%;
+           border:2px solid rgba(255,160,80,.35); animation:pulse 2.6s ease-out infinite; }
+  .power::after { animation-delay:1.3s; }
+  @keyframes pulse { from { transform:scale(.92); opacity:.9 } to { transform:scale(1.35); opacity:0 } }
+  .power svg { width:66px; height:66px; }
+  .power span { position:absolute; bottom:34px; font-size:14px; font-weight:800; color:#2b1200; letter-spacing:.5px; }
+  .off { margin-top:22px; border:1px solid var(--edge); background:var(--glass); color:var(--text);
+         font:inherit; font-size:14px; font-weight:600; padding:11px 26px; border-radius:99px; cursor:pointer;
+         backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px); display:flex; align-items:center; gap:8px; }
+  .off:active { transform:scale(.97); }
+
+  /* stats */
+  .panel { background:var(--glass); border:1px solid var(--edge); border-radius:24px; padding:18px;
+           backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px); }
+  .stats { display:grid; grid-template-columns:112px 1fr; gap:16px; align-items:center; }
+  .ring { position:relative; width:112px; height:112px; }
+  .ring svg { transform:rotate(-90deg); }
+  .ring .mid { position:absolute; inset:0; display:grid; place-items:center; text-align:center; }
+  .ring b { display:block; font-size:22px; line-height:1; }
+  .ring small { color:var(--muted); font-size:11px; }
+  .kv { display:flex; flex-direction:column; gap:12px; }
+  .kv div { display:flex; justify-content:space-between; align-items:baseline; font-size:13.5px; }
+  .kv span { color:var(--muted); }
+  .kv strong { font-weight:700; }
+  .pill { font-size:12px; font-weight:700; padding:3px 10px; border-radius:99px; }
+  .pill.ok { color:var(--ok); background:rgba(52,211,153,.12); }
+  .pill.bad { color:var(--bad); background:rgba(251,113,133,.12); }
+
+  .actions { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:12px; }
+  .act { display:flex; align-items:center; justify-content:center; gap:8px; text-decoration:none; color:var(--text);
+         background:var(--glass); border:1px solid var(--edge); border-radius:18px; padding:14px 10px;
+         font:inherit; font-size:13.5px; font-weight:600; cursor:pointer; backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px); }
+  .act:active { transform:scale(.97); }
+  .act svg { width:18px; height:18px; flex:none; }
+  .act.wide { grid-column:1 / -1; color:var(--sky); border-color:rgba(80,200,255,.25); }
+
+  .toast { position:fixed; left:50%; bottom:calc(26px + env(safe-area-inset-bottom)); transform:translate(-50%, 20px);
+           background:rgba(20,26,52,.95); border:1px solid var(--edge); padding:10px 16px; border-radius:14px;
+           font-size:13px; opacity:0; transition:all .25s; pointer-events:none; white-space:nowrap; }
+  .toast.show { opacity:1; transform:translate(-50%, 0); }
+  @media (prefers-reduced-motion: reduce) { .sun, .stars, .power::before, .power::after { animation:none; } }
 </style>
 </head>
 <body>
+<div class="sky"><div class="stars"></div><div class="sun"></div></div>
+
 <div class="wrap">
   <header>
-    <div class="logo">
-      <svg width="28" height="28" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="40" r="14" fill="#f59e0b"/><rect x="6" y="40" width="52" height="4" rx="2" fill="#38bdf8"/></svg>
+    <div class="brand">
+      <svg width="30" height="30" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="36" r="15" fill="#ff9a3c"/><rect x="5" y="36" width="54" height="4" rx="2" fill="#50c8ff"/></svg>
+      Horizon VPN
     </div>
-    <div>
-      <h1>Horizon VPN</h1>
-      <div class="sub">سلام {{ user.username | e }}</div>
-    </div>
+    <div class="user">{{ user.username | e }}</div>
   </header>
 
-  <div class="card">
-    <div class="row"><span>وضعیت اشتراک</span>
-      <span class="badge {{ 'active' if status == 'active' else 'bad' }}">
-        {% if status == 'active' %}فعال{% elif status == 'expired' %}منقضی{% elif status == 'limited' %}حجم تمام شده{% elif status == 'disabled' %}غیرفعال{% elif status == 'on_hold' %}در انتظار شروع{% else %}{{ status }}{% endif %}
-      </span></div>
-    {% if limit %}
-      <div class="bar"><i style="width: {{ '%.0f'|format(pct if pct < 100 else 100) }}%"></i></div>
-      <div class="row"><span>مصرف شده</span><span dir="ltr">{{ used | bytesformat }} / {{ limit | bytesformat }}</span></div>
-      <div class="row"><span>باقی‌مانده</span><span dir="ltr">{{ (remaining if remaining > 0 else 0) | bytesformat }}</span></div>
-    {% else %}
-      <div class="row"><span>حجم</span><span>نامحدود · مصرف <span dir="ltr">{{ used | bytesformat }}</span></span></div>
-    {% endif %}
-    <div class="row"><span>اعتبار</span>
-      <span>{% if days_left is none %}بدون تاریخ انقضا{% elif days_left <= 0 %}تمام شده{% else %}{{ days_left }} روز مانده{% endif %}</span></div>
-  </div>
+  <section class="hero">
+    <button class="power" onclick="go('connect')" aria-label="اتصال">
+      <svg viewBox="0 0 24 24" fill="none" stroke="#2b1200" stroke-width="2.4" stroke-linecap="round"><path d="M12 3v8"/><path d="M6.4 6.6a8 8 0 1 0 11.2 0"/></svg>
+      <span>اتصال</span>
+    </button>
+    <button class="off" onclick="go('disconnect')">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>
+      قطع اتصال
+    </button>
+  </section>
 
-  <button class="big connect" onclick="go('connect')">⏻ اتصال</button>
-  <button class="big disconnect" onclick="go('disconnect')">قطع اتصال</button>
-  <button class="big add" onclick="addSub()">＋ افزودن اشتراک به اپ (فقط بار اول)</button>
-
-  <div class="card" id="ios-setup" style="display:none">
-    <div class="row" style="padding-top:0"><span style="color:var(--text);font-weight:700">راه‌اندازی یک‌باره در آیفون</span></div>
-    <div class="hint">
-      دکمه‌های اتصال در آیفون با برنامهٔ <b>Shortcuts</b> (میان‌برها) کار می‌کنند. یک بار این کار را انجام دهید:<br>
-      ۱. در اپ Hiddify یک بار دستی وصل شوید تا VPN به آیفون اضافه شود.<br>
-      ۲. برنامهٔ Shortcuts را باز کنید، «+» را بزنید، «Add Action» و بعد <b>Set VPN</b> را انتخاب کنید.<br>
-      ۳. در آن، VPN را روی Hiddify و حالت را روی <b>Connect</b> بگذارید. نام میان‌بر را دقیقاً <b>Horizon On</b> بگذارید.<br>
-      ۴. یک میان‌بر دیگر به همین شکل با حالت <b>Disconnect</b> و نام <b>Horizon Off</b> بسازید.<br>
-      از این به بعد دکمه‌های «اتصال» و «قطع اتصال» همین میان‌برها را اجرا می‌کنند.
-    </div>
-  </div>
-
-  <div class="card">
-    <div class="hint" style="margin-bottom:10px">اپ را ندارید؟ اول نصب کنید:</div>
-    <div class="grid">
-      <a class="small" id="dl-android" href="https://github.com/Mohammadamin4969/horizon-vpn/releases/latest" target="_blank" rel="noopener">اندروید · Horizon VPN</a>
-      <a class="small" id="dl-ios" href="https://apps.apple.com/app/hiddify-proxy-vpn/id6596777532" target="_blank" rel="noopener">آیفون · Hiddify</a>
-    </div>
-  </div>
-
-  <div class="card">
-    <details>
-      <summary>راهنما</summary>
-      <div class="hint">
-        ۱. اپ را نصب کنید.<br>
-        ۲. یک بار «افزودن اشتراک به اپ» را بزنید و در اپ تأیید کنید.<br>
-        ۳. از این به بعد فقط «اتصال» و «قطع اتصال» را بزنید؛ مرورگر می‌پرسد در اپ باز شود، «باز کردن» را بزنید.<br>
-        ۴. بار اول گوشی اجازهٔ افزودن VPN را می‌پرسد؛ Allow را بزنید.<br>
-        ۵. برای دسترسی سریع: در سافاری «Share ← Add to Home Screen» و در کروم «⋮ ← Add to Home screen».
+  <section class="panel">
+    <div class="stats">
+      <div class="ring">
+        <svg width="112" height="112" viewBox="0 0 112 112">
+          <defs><linearGradient id="g" x1="0" x2="1"><stop offset="0" stop-color="#50c8ff"/><stop offset="1" stop-color="#ff9a3c"/></linearGradient></defs>
+          <circle cx="56" cy="56" r="46" fill="none" stroke="rgba(255,255,255,.07)" stroke-width="10"/>
+          <circle cx="56" cy="56" r="46" fill="none" stroke="url(#g)" stroke-width="10" stroke-linecap="round"
+                  stroke-dasharray="289" stroke-dashoffset="{{ '%.1f'|format(289 * pct / 100 if limit else 0) }}"/>
+        </svg>
+        <div class="mid"><div>
+          {% if limit %}<b>{{ '%.0f'|format(100 - pct) }}٪</b><small>باقی‌مانده</small>
+          {% else %}<b>∞</b><small>نامحدود</small>{% endif %}
+        </div></div>
       </div>
-      <div style="margin-top:10px"><button class="small" style="width:100%" onclick="copySub()">کپی لینک اشتراک</button></div>
-    </details>
+      <div class="kv">
+        <div><span>وضعیت</span>
+          <em class="pill {{ 'ok' if status == 'active' else 'bad' }}" style="font-style:normal">
+            {% if status == 'active' %}فعال{% elif status == 'expired' %}منقضی{% elif status == 'limited' %}حجم تمام{% elif status == 'disabled' %}غیرفعال{% elif status == 'on_hold' %}در انتظار{% else %}{{ status }}{% endif %}
+          </em></div>
+        <div><span>مصرف</span><strong dir="ltr">{{ used | bytesformat }}</strong></div>
+        {% if limit %}<div><span>باقی‌مانده</span><strong dir="ltr">{{ (remaining if remaining > 0 else 0) | bytesformat }}</strong></div>{% endif %}
+        <div><span>اعتبار</span><strong>{% if days_left is none %}همیشگی{% elif days_left <= 0 %}تمام شده{% else %}{{ days_left }} روز{% endif %}</strong></div>
+      </div>
+    </div>
+  </section>
+
+  <div class="actions">
+    <button class="act wide" onclick="addSub()">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+      افزودن اشتراک به اپ
+    </button>
+    <a class="act" id="dl" href="https://github.com/Mohammadamin4969/horizon-vpn/releases/latest" target="_blank" rel="noopener">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 4v11m0 0l-4-4m4 4l4-4M5 20h14"/></svg>
+      <span id="dl-label">دانلود اپ</span>
+    </a>
+    <button class="act" onclick="copySub()">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg>
+      کپی لینک
+    </button>
   </div>
 </div>
 <div class="toast" id="toast"></div>
 
 <script>
   var subUrl = location.origin + location.pathname.replace(/\/+$/, '');
-  var title = 'Horizon VPN';
-  function toast(m) { var t = document.getElementById('toast'); t.textContent = m; t.classList.add('show'); setTimeout(function(){ t.classList.remove('show'); }, 2500); }
-  function open(url) {
-    var start = Date.now();
-    window.location.href = url;
-    setTimeout(function () {
-      if (!document.hidden && Date.now() - start < 2600) toast('اپ باز نشد؟ اول اپ را نصب کنید.');
-    }, 2000);
-  }
-  var isIOS = /iPhone|iPad|iPod/i.test(navigator.userAgent || '') || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-  function go(action) {
-    if (isIOS) {
-      var name = action === 'connect' ? 'Horizon On' : 'Horizon Off';
-      window.location.href = 'shortcuts://run-shortcut?name=' + encodeURIComponent(name);
-      return;
-    }
-    open('hiddify://widget/' + action);
-  }
-  function addSub() { open('hiddify://import/' + subUrl + '#' + encodeURIComponent(title)); }
-  function copySub() {
-    try { navigator.clipboard.writeText(subUrl).then(function(){ toast('لینک کپی شد'); }); }
-    catch (e) { prompt('لینک اشتراک:', subUrl); }
-  }
-  // Show the store link that matches this phone first.
   var ua = navigator.userAgent || '';
-  if (isIOS) { document.getElementById('dl-android').style.display = 'none'; document.getElementById('ios-setup').style.display = 'block'; }
-  else if (/Android/i.test(ua)) document.getElementById('dl-ios').style.display = 'none';
+  var isIOS = /iPhone|iPad|iPod/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  function toast(m) { var t = document.getElementById('toast'); t.textContent = m; t.classList.add('show'); setTimeout(function(){ t.classList.remove('show'); }, 2400); }
+  function launch(url) { window.location.href = url; }
+  function go(action) {
+    if (isIOS) { launch('shortcuts://run-shortcut?name=' + encodeURIComponent(action === 'connect' ? 'Horizon On' : 'Horizon Off')); return; }
+    launch('hiddify://widget/' + action);
+  }
+  function addSub() { launch('hiddify://import/' + subUrl + '#' + encodeURIComponent('Horizon VPN')); }
+  function copySub() {
+    if (navigator.clipboard) navigator.clipboard.writeText(subUrl).then(function(){ toast('لینک کپی شد'); }, function(){ prompt('', subUrl); });
+    else prompt('', subUrl);
+  }
+  if (isIOS) {
+    var dl = document.getElementById('dl');
+    dl.href = 'https://apps.apple.com/app/hiddify-proxy-vpn/id6596777532';
+  }
 </script>
 </body>
 </html>
