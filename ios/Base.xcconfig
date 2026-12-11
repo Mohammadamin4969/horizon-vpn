@@ -5,6 +5,6 @@
 //  Created by GFWFighter on 7/24/1402 AP.
 //
 
-BASE_BUNDLE_IDENTIFIER=apple.hiddify.com
-SERVICE_IDENTIFIER=com.hiddify.app
-DEVELOPMENT_TEAM=M7Q8ASP66Z
+BASE_BUNDLE_IDENTIFIER=org.horizonvpn.app
+SERVICE_IDENTIFIER=org.horizonvpn.service
+DEVELOPMENT_TEAM=YOUR_APPLE_TEAM_ID
