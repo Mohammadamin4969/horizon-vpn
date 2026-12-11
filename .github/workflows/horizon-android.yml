@@ -1,0 +1,103 @@
+# Horizon VPN: builds the Android APKs (debug-signed unless signing secrets are set)
+# and attaches them to a GitHub release. Run it from Actions -> Horizon Android -> Run workflow.
+name: Horizon Android
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Release tag to create (e.g. v1.0.0)
+        required: true
+        default: v1.0.0
+
+permissions:
+  contents: write
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      CHANNEL: prod
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Free disk space
+        run: |
+          sudo rm -rf /usr/share/dotnet /opt/ghc /opt/hostedtoolcache/CodeQL
+          df -h /
+
+      - name: Set up Java
+        uses: actions/setup-java@v5
+        with:
+          distribution: zulu
+          java-version: 21
+
+      - name: Set up the Android SDK
+        uses: android-actions/setup-android@9fc6c4e9069bf8d3d10b2204b1fb8f6ef7065407 # v3.2.2
+        with:
+          packages: platform-tools
+
+      - uses: ./.github/actions/setup-flutter
+        with:
+          platform: android-apk
+          generated-code: false
+
+      - name: Set up the signing key (only if secrets exist)
+        env:
+          SIGNING_KEY: ${{ secrets.ANDROID_SIGNING_KEY }}
+          STORE_PASSWORD: ${{ secrets.ANDROID_SIGNING_STORE_PASSWORD }}
+          KEY_PASSWORD: ${{ secrets.ANDROID_SIGNING_KEY_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_SIGNING_KEY_ALIAS }}
+        run: |
+          if [ -z "$SIGNING_KEY" ]; then echo "No signing secrets: APK will be debug-signed"; exit 0; fi
+          echo "$SIGNING_KEY" | base64 --decode > android/key.jks
+          printf '%s=%s\n' \
+            storeFile "$PWD/android/key.jks" \
+            storePassword "$STORE_PASSWORD" \
+            keyPassword "$KEY_PASSWORD" \
+            keyAlias "$KEY_ALIAS" > android/key.properties
+
+      - name: Resolve Maven Central through Google's mirror
+        run: |
+          mkdir -p ~/.gradle/init.d
+          cp .github/gradle/maven-central-mirror.init.gradle ~/.gradle/init.d/
+
+      - name: Build
+        run: |
+          set -o pipefail
+          for wait in 90 180 0; do
+            if make android-apk-release 2>&1 | tee build.log; then exit 0; fi
+            if [[ $wait == 0 ]] || ! grep -qE 'status code 429|Could not (GET|resolve)|while downloading artifacts' build.log; then
+              exit 1
+            fi
+            echo "::warning::a download failed; building again in ${wait}s"
+            sleep "$wait"
+          done
+
+      - name: Collect the APKs
+        run: |
+          mkdir out
+          apk=build/app/outputs/flutter-apk
+          ls -la $apk
+          cp $apk/*arm64-v8a*.apk out/HorizonVPN-Android-arm64.apk || echo "no arm64 apk"
+          cp $apk/*armeabi-v7a*.apk out/HorizonVPN-Android-arm7.apk || echo "no arm7 apk"
+          cp $apk/*x86_64*.apk out/HorizonVPN-Android-x86_64.apk || echo "no x64 apk"
+          cp $apk/app-release.apk out/HorizonVPN-Android-universal.apk || echo "no universal apk"
+          ls -la out
+
+      - uses: actions/upload-artifact@v6
+        with:
+          name: horizon-android-apk
+          path: out
+          compression-level: 0
+          if-no-files-found: error
+
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "${{ inputs.tag }}" out/*.apk \
+            --repo "${{ github.repository }}" \
+            --title "Horizon VPN ${{ inputs.tag }}" \
+            --notes "Horizon VPN for Android. Based on Hiddify (https://github.com/hiddify/hiddify-app), GPLv3 + Hiddify extended terms."
