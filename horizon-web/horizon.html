@@ -83,6 +83,18 @@
   <button class="big disconnect" onclick="go('disconnect')">قطع اتصال</button>
   <button class="big add" onclick="addSub()">＋ افزودن اشتراک به اپ (فقط بار اول)</button>
 
+  <div class="card" id="ios-setup" style="display:none">
+    <div class="row" style="padding-top:0"><span style="color:var(--text);font-weight:700">راه‌اندازی یک‌باره در آیفون</span></div>
+    <div class="hint">
+      دکمه‌های اتصال در آیفون با برنامهٔ <b>Shortcuts</b> (میان‌برها) کار می‌کنند. یک بار این کار را انجام دهید:<br>
+      ۱. در اپ Hiddify یک بار دستی وصل شوید تا VPN به آیفون اضافه شود.<br>
+      ۲. برنامهٔ Shortcuts را باز کنید، «+» را بزنید، «Add Action» و بعد <b>Set VPN</b> را انتخاب کنید.<br>
+      ۳. در آن، VPN را روی Hiddify و حالت را روی <b>Connect</b> بگذارید. نام میان‌بر را دقیقاً <b>Horizon On</b> بگذارید.<br>
+      ۴. یک میان‌بر دیگر به همین شکل با حالت <b>Disconnect</b> و نام <b>Horizon Off</b> بسازید.<br>
+      از این به بعد دکمه‌های «اتصال» و «قطع اتصال» همین میان‌برها را اجرا می‌کنند.
+    </div>
+  </div>
+
   <div class="card">
     <div class="hint" style="margin-bottom:10px">اپ را ندارید؟ اول نصب کنید:</div>
     <div class="grid">
@@ -118,7 +130,15 @@
       if (!document.hidden && Date.now() - start < 2600) toast('اپ باز نشد؟ اول اپ را نصب کنید.');
     }, 2000);
   }
-  function go(action) { open('hiddify://widget/' + action); }
+  var isIOS = /iPhone|iPad|iPod/i.test(navigator.userAgent || '') || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  function go(action) {
+    if (isIOS) {
+      var name = action === 'connect' ? 'Horizon On' : 'Horizon Off';
+      window.location.href = 'shortcuts://run-shortcut?name=' + encodeURIComponent(name);
+      return;
+    }
+    open('hiddify://widget/' + action);
+  }
   function addSub() { open('hiddify://import/' + subUrl + '#' + encodeURIComponent(title)); }
   function copySub() {
     try { navigator.clipboard.writeText(subUrl).then(function(){ toast('لینک کپی شد'); }); }
@@ -126,7 +146,7 @@
   }
   // Show the store link that matches this phone first.
   var ua = navigator.userAgent || '';
-  if (/iPhone|iPad|iPod/i.test(ua)) document.getElementById('dl-android').style.display = 'none';
+  if (isIOS) { document.getElementById('dl-android').style.display = 'none'; document.getElementById('ios-setup').style.display = 'block'; }
   else if (/Android/i.test(ua)) document.getElementById('dl-ios').style.display = 'none';
 </script>
 </body>
