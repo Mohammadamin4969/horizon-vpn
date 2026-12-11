@@ -3,11 +3,11 @@ import 'package:hiddify/utils/utils.dart';
 import 'package:material_ui/material_ui.dart';
 
 abstract class Constants {
-  static const appName = "Hiddify";
+  static const appName = "Horizon VPN";
   static const githubUrl = "https://github.com/hiddify/hiddify-next";
   static const licenseUrl = "https://github.com/hiddify/hiddify-next?tab=License-1-ov-file#readme";
-  static const githubReleasesApiUrl = "https://api.github.com/repos/hiddify/hiddify-app/releases";
-  static const githubLatestReleaseUrl = "https://github.com/hiddify/hiddify-app/releases/latest";
+  static const githubReleasesApiUrl = "https://api.github.com/repos/Mohammadamin4969/horizon-vpn/releases";
+  static const githubLatestReleaseUrl = "https://github.com/Mohammadamin4969/horizon-vpn/releases/latest";
   static const telegramChannelUrl = "https://t.me/hiddify";
   static const telegramChannelHandle = "@hiddify";
 
