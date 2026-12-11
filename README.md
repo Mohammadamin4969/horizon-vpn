@@ -1,3 +1,16 @@
+# Horizon VPN
+
+Horizon VPN is a rebranded fork of the [Hiddify app](https://github.com/hiddify/hiddify-app), made for personal, non-commercial use.
+All credit for the app goes to Hiddify and its contributors. Original license: [LICENSE.md](https://github.com/hiddify/hiddify-app/blob/main/LICENSE.md) (GPLv3 with Hiddify's additional terms).
+
+**Changes from upstream:**
+- App name changed to "Horizon VPN" (Android label, iOS display name, in-app name).
+- Android application id `org.horizonvpn.app`; iOS base bundle id `org.horizonvpn.app`.
+- Update check points to this fork's releases.
+- Added `.github/workflows/horizon-android.yml` to build Android APKs with GitHub Actions.
+
+---
+
 <div dir="ltr" align=center>
 
 [**فارسی 🇮🇷**](README_fa.md) / [**Русский 🇷🇺**](README_ru.md) / [**简体中文 🇨🇳**](README_cn.md) / [**日本語 🇯🇵**](README_ja.md) / [**Português-BR 🇧🇷**](README_br.md)
